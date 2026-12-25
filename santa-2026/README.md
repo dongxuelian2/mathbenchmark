@@ -4,9 +4,23 @@
 
 Minimize the total number of arithmetic instructions across 1,000 puzzles with 48 registers each. A valid result covers every target in every puzzle. Kaggle uses one leaderboard. A locally replayed solution gives an exact score once the validator agrees with the official rules. Record rank only after a scored submission.
 
-## First run
+## Independent run
 
-Use `s01` for the first independent attempt. Save each validated solver revision with its measured cumulative usage. Capture the first valid program set, then aim for 50k, 100k, 250k, 500k and 1M tokens. Keep the same score when additional effort yields no improvement. For an open continuation, preserve the same run ID and cumulative counters, switch tracks and document public inputs.
+| Run | First local score | Best local score | Proven lower bound | Puzzles solved to optimality |
+|---|---:|---:|---:|---:|
+| [s01](s01.md) | 327,022 | [130,070](s01.md#v55) | 43,518 | 17 / 1,000 |
+
+All scores here were verified locally. No submission or official placement is recorded. See the [run notes](s01.md), [construction methods](search.md) and [lower-bound arguments](math.md).
+
+The first validated program set used 7,121,477 cumulative tokens. The default budgets all precede this measurement. To see the observed curve, include larger budgets.
+
+```sh
+python bench.py santa-2026 report --budgets 8000000 16000000 32000000 64000000 128000000 169000000
+```
+
+## Continuing the benchmark
+
+Carry forward the run ID and costs when continuing the same search. If consulting other entrants' solutions, first freeze the independent result and switch to the open track. Use a fresh run ID for a new experiment.
 
 ### Recording a checkpoint
 
@@ -26,5 +40,3 @@ python bench.py santa-2026 add --run s01 --track independent \
 ```sh
 python bench.py santa-2026 report
 ```
-
-The first-party ledger starts empty. No competitor's score is counted as our own.

@@ -5,9 +5,9 @@ How far does a fixed token budget take us on a mathematical modeling problem? Ea
 | Competition | Objective | Best recorded result | Rank / teams | Top % | Tokens |
 |---|---|---:|---:|---:|---:|
 | [TrafficFlowBench 2026](trafficflow-2026/) · [research repository](https://github.com/dongxuelian2/trafficflow-research) | Maximize total | 0.84029 private | 462 / 802 | 57.61% | Unknown |
-| [Santa 2026](santa-2026/) · [leaderboard](https://www.kaggle.com/competitions/santa-2026/leaderboard) | Minimize instructions | Awaiting first run | — | — | — |
+| [Santa 2026](santa-2026/) · [independent run](santa-2026/s01.md) | Minimize instructions | [130,070 local](santa-2026/s01.md#v55) | — | — | 168,498,190 |
 
-The 2026-12-25 baseline preserves the earlier competition result. The first measured token curve starts with Santa. Each competition directory contains its own checkpoint CSV.
+TrafficFlowBench preserves the historical competition result. Santa records a measured token curve using local validation. Each competition directory contains its own checkpoint CSV.
 
 ## Read the results
 
