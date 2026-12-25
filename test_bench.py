@@ -1,4 +1,7 @@
 import json
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -31,6 +34,35 @@ class BenchmarkTests(unittest.TestCase):
     def test_decreasing_usage(self):
         with self.assertRaises(ValueError):
             bench.validate([entry(30, 50), entry(25, 45)], "santa-2026")
+
+    def test_model_groups(self):
+        r = entry(100, 10)
+        self.assertNotEqual(bench.group(r), bench.group(dict(r, model="another")))
+        with self.assertRaises(ValueError):
+            bench.validate([dict(r, model=" ", input_tokens="", output_tokens="")], "santa-2026")
+
+    def test_add_without_counters(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "santa-2026" / "checkpoints.csv"
+            path.parent.mkdir()
+            path.write_text(",".join(bench.FIELDS) + "\n", encoding="utf-8")
+            args = ["bench.py", "santa-2026", "add", "--run", "r1", "--model", "test-model",
+                    "--track", "independent", "--board", "live", "--score", "321",
+                    "--rank", "2", "--teams", "20", "--ref", "trial"]
+            out = StringIO()
+            with patch.object(bench, "ROOT", root), patch("sys.argv", args), redirect_stdout(out):
+                bench.main()
+            self.assertIn("test-model", out.getvalue())
+            self.assertIn("2/20", out.getvalue())
+            self.assertNotIn("Tokens", out.getvalue())
+            self.assertNotIn("Budget", out.getvalue())
+
+    def test_optional_budgets(self):
+        out = StringIO()
+        with redirect_stdout(out):
+            bench.report([entry(300_000_000, 80)], "santa-2026", [300_000_000])
+        self.assertIn("300,000,000 | 300,000,000 | 80", out.getvalue())
 
     def test_stream(self):
         with TemporaryDirectory() as directory:

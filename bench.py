@@ -1,4 +1,4 @@
-"""Log cumulative usage and report the best observed score within each budget."""
+"""Compare scores and placements by AI model, run, track and board."""
 import argparse
 import csv
 from datetime import datetime, timezone
@@ -8,7 +8,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 TASKS = {"santa-2026": min, "trafficflow-2026": max}
-BUDGETS = (50_000, 100_000, 250_000, 500_000, 1_000_000)
 FIELDS = "run,track,observed_at,model,input_tokens,output_tokens,score,board,rank,teams,ref".split(",")
 
 
@@ -66,7 +65,7 @@ def placement(row):
 
 
 def group(row):
-    return row["run"], row["track"], row["board"]
+    return row["model"], row["run"], row["track"], row["board"]
 
 
 def validate(rows, task):
@@ -74,7 +73,7 @@ def validate(rows, task):
     for row in rows:
         if set(row) != set(FIELDS) or None in row.values():
             raise ValueError("incorrect CSV columns")
-        if not all(row[k].strip() for k in ("run", "track", "board", "ref")):
+        if not all(row[k].strip() for k in ("model", "run", "track", "board", "ref")):
             raise ValueError("missing identifier")
         score = Decimal(row["score"])
         if not score.is_finite() or score < 0:
@@ -86,8 +85,8 @@ def validate(rows, task):
             raise ValueError("a local score has no official rank")
         if tokens(row) is None:
             continue
-        if not row["model"] or not row["observed_at"]:
-            raise ValueError("measured runs need a model and timestamp")
+        if not row["observed_at"]:
+            raise ValueError("measured runs need a timestamp")
         counts = int(row["input_tokens"]), int(row["output_tokens"])
         key = row["run"]
         if any(a < b for a, b in zip(counts, previous.get(key, (0, 0)))):
@@ -100,20 +99,22 @@ def best_at(rows, limit, choose):
     return choose(eligible, key=lambda r: Decimal(r["score"]), default=None)
 
 
-def report(rows, task, budgets):
+def report(rows, task, budgets=()):
     print(f"# {task} · {'lower' if TASKS[task] is min else 'higher'} is better")
     if not rows:
         print("No checkpoints yet.")
     for key in dict.fromkeys(map(group, rows)):
         series = [row for row in rows if group(row) == key]
         print("\n## " + " / ".join(key))
-        print("| Observed | Tokens | Score | Placement | Reference |")
-        print("|---|---:|---:|---|---|")
+        show_tokens = any(tokens(r) is not None for r in series)
+        print("| Observed | Score | Placement | Reference |" + (" Tokens |" if show_tokens else ""))
+        print("|---|---:|---|---|" + ("---:|" if show_tokens else ""))
         for r in series:
             n = tokens(r)
-            count = "unknown" if n is None else f"{n:,}"
-            print(f"| {r['observed_at'] or '—'} | {count} | {r['score']} | {placement(r)} | {r['ref']} |")
-        if not any(tokens(r) is not None for r in series):
+            count = "—" if n is None else f"{n:,}"
+            print(f"| {r['observed_at'] or '—'} | {r['score']} | {placement(r)} | {r['ref']} |"
+                  + (f" {count} |" if show_tokens else ""))
+        if not budgets or not show_tokens:
             continue
         print("\n| Budget | Tokens used | Best observed | Placement at observation |")
         print("|---:|---:|---:|---|")
@@ -130,7 +131,7 @@ def main():
     parser.add_argument("task", choices=TASKS)
     commands = parser.add_subparsers(dest="action", required=True)
     show = commands.add_parser("report")
-    show.add_argument("--budgets", nargs="+", type=int, default=BUDGETS)
+    show.add_argument("--budgets", nargs="+", type=int, default=())
     add = commands.add_parser("add")
     for key in ("run", "model", "score", "ref"):
         add.add_argument("--" + key, required=True)
@@ -139,7 +140,7 @@ def main():
     add.add_argument("--rank", default="")
     add.add_argument("--teams", default="")
     add.add_argument("--at", help="UTC observation time, defaults to now")
-    source = add.add_mutually_exclusive_group(required=True)
+    source = add.add_mutually_exclusive_group()
     source.add_argument("--counts", nargs=2, type=int, metavar=("INPUT", "OUTPUT"))
     source.add_argument("--logs", nargs="+", type=Path)
     source.add_argument("--unknown", action="store_true")
@@ -161,7 +162,7 @@ def main():
             validate(rows, args.task)
             with path.open("a", encoding="utf-8", newline="") as stream:
                 csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n").writerow(row)
-        report(rows, args.task, getattr(args, "budgets", BUDGETS))
+        report(rows, args.task, getattr(args, "budgets", ()))
     except (ValueError, ArithmeticError, OSError) as err:
         parser.error(str(err))
 
