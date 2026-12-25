@@ -2,6 +2,8 @@
 
 [Research repository](https://github.com/dongxuelian2/trafficflow-research) · [Experiment results](https://github.com/dongxuelian2/trafficflow-research/blob/main/RESULTS.md) · [Kaggle](https://www.kaggle.com/competitions/2026-ieee-big-data-traffic-flow-bench) · [Checkpoints](checkpoints.csv)
 
+**AI assistant** · GPT-6 Sol (recalled). The exact version is unverified. This label applies to the project as a whole. The available records do not identify the model behind each submission.
+
 | Milestone | Total ↑ | Rank | Top % | Evidence |
 |---|---:|---:|---:|---|
 | First submission | 0.82940 | — | — | Submission 57138874, 2026-10-13 |
