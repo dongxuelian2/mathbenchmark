@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+kaggle.json
+*.jsonl
+*.log
+local/
+data/
+submissions/
+artifacts/
+*.zip
+*.csv
+!*/checkpoints.csv

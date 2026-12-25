@@ -1,0 +1,4 @@
+run,track,observed_at,model,input_tokens,output_tokens,score,board,rank,teams,ref
+historical,legacy,2026-10-13T09:53:40Z,,,,0.82940,public,,,57138874
+historical,legacy,,,,,0.83021,public,488,802,team-record-public-best
+historical,legacy,,,,,0.84029,private,462,802,team-record-final
