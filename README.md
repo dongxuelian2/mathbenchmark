@@ -5,7 +5,9 @@ Competition results by AI model, experiment and date. Each official score is pai
 | Competition | AI model | Score | Rank / teams | Top % |
 |---|---|---:|---:|---:|
 | [TrafficFlowBench 2026](trafficflow-2026/) · [research repository](https://github.com/dongxuelian2/trafficflow-research) | GPT-6 Sol (recalled, version unverified) | 0.84029 · final private ↑ | 462 / 802 | 57.61% |
-| [Santa 2026](santa-2026/) · [leaderboard](https://www.kaggle.com/competitions/santa-2026/leaderboard) | gpt-6.3-astra (persistent) | [130,070 · local ↓](santa-2026/s01.md#v55) | — | — |
+| [Santa 2026](santa-2026/) · [leaderboard](https://www.kaggle.com/competitions/santa-2026/leaderboard) | gpt-6.3-astra (persistent) | [123,703 · open, live ↓](santa-2026/s02.md) | 477 / 7,647 | 6.24% |
+
+Santa 2026 was observed on 26 December 2026 at 15:02:28 UTC. The [independent result](santa-2026/s01.md#v55) remains separate at 130,070 locally.
 
 **Top %** is the published rank divided by the number of scored teams, expressed as a percentage. Lower is better. A live placement can change even when the score stays fixed.
 
